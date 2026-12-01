@@ -1,9 +1,15 @@
 const express = require("express")
-const router = express.Router()
 const UserController = require("../controllers/user.controller")
+const { authenticate } = require("../middlewares/auth.middleware")
+const router = express.Router()
 
 router.post("/register", UserController.userRegistration);
-router.post("/verify-email", UserController.verifyEmail)
+router.post("/verify-email", UserController.verifyEmail);
+router.post("/resend-otp", UserController.resendEmailVerification)
+router.get("/", UserController.getAllUsers)
+router.get("/:id", UserController.getUserById)
+router.put("/:id", UserController.updateUser)
+router.delete("/:id", UserController.deleteUsers)
 
 
 module.exports = router

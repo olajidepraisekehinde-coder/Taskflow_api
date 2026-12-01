@@ -1,5 +1,3 @@
-const { where } = require('sequelize');
-const { User } = require('../models')
 const { Task } = require("../models")
 
 class TaskController {
@@ -59,7 +57,7 @@ class TaskController {
     static async getTaskById(req, res) {
         try {
             const { id } = req.params
-            const userId = req.user.id
+            const userId = req.user.id // req.user.id to verify the authenticated users
 
             const tasks = await Task.findOne({
                 where:
@@ -68,6 +66,7 @@ class TaskController {
                     userId
                 }
             })
+
             if (!tasks) {
                 return res.status(404).json({
                     message: "Task not found"
@@ -103,7 +102,7 @@ class TaskController {
                     message: "Tasks not found"
                 })
             }
-
+            console.log('tasks', tasks)
             await tasks.update({
                 title,
                 description,

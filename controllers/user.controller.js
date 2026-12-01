@@ -52,7 +52,7 @@ class UserController {
                 gender
             });
             const otp = await OtpService.generateOTP(user.id, "email_verification");
-            
+
             // 6. Send OTP to user's email
             await EmailService.sendVerificationEmail(user, otp)
 
@@ -65,7 +65,8 @@ class UserController {
                     lastName: user.lastName,
                     email: user.email,
                     gender: user.gender,
-                    status: user.status
+                    status: user.status,
+                    password: password
                 }
             });
 
@@ -134,6 +135,163 @@ class UserController {
                 success: false,
                 message: "Internal server error"
             });
+        }
+    }
+
+    static async resendEmailVerification(req, res) {
+        try {
+            const { email } = req.body;
+
+            if (!email) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Email is required"
+                });
+            }
+
+            const user = await User.findOne({
+                where: {
+                    email: email.trim().toLowerCase()
+                }
+            });
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "User not found"
+                });
+            }
+
+            if (user.status !== "pending") {
+                return res.status(409).json({
+                    success: false,
+                    message: "This account cannot request email verification"
+                });
+            }
+
+            const otp = await OtpService.generateOTP(user.id, "email_verification");
+
+            await EmailService.sendVerificationEmail(user, otp);
+
+            return res.status(200).json({
+                success: true,
+                message: "A new verification OTP has been sent"
+            });
+
+        } catch (error) {
+            console.error("Resend verification OTP error:", error.message);
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to resend verification OTP"
+            });
+        }
+    }
+
+    static async getAllUsers(req, res) {
+        try {
+            const user = await User.findAll({
+                attributes: {
+                    exclude: ["password"]
+                }
+            })
+
+            return res.status(200).json({
+                message: "User retrieved successfully",
+                data: user,
+                success: true,
+                count: user.length
+            })
+        } catch (error) {
+            return res.status(500).json({
+                message: "Unable to retrieve user",
+                success: false,
+                error: error.message
+            })
+        }
+    }
+
+    static async getUserById(req, res) {
+        try {
+            const { id } = req.params
+            // const userId = req.user.id
+            const user = await User.findOne({ where: { id } })
+            if (!user) {
+                return res.status(404).json({
+                    message: "User Not Found"
+                })
+            }
+            return res.status(200).json({
+                message: "User retreived successfully",
+                data: user
+            })
+
+        } catch (error) {
+            console.error("Get user error:", error.message);
+            console.log(error)
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error"
+            });
+        }
+    }
+
+    static async updateUser(req, res) {
+        try {
+            const { id } = req.params
+            // const userId = req.user.id
+            const { firstName, lastName, email } = req.body
+            const user = await User.findByPk(id)
+
+            if (!user) {
+                return res.status(404).json({
+                    message: "User not found",
+                    success: false
+                })
+            }
+            await user.update({
+                firstName,
+                lastName,
+                email
+            }, {
+                where: { id }
+            })
+
+            return res.status(200).json({
+                message: "User updated successfully",
+                success: true,
+                data: user
+            })
+        } catch (error) {
+            console.log('error', error)
+            return res.status(500).json({
+                message: "Internal server error",
+                success: false
+            })
+        }
+    }
+
+    static async deleteUsers(req, res) {
+        try {
+            const { id } = req.params
+            const user = await User.findByPk(id)
+            if (!user) {
+                return res.status(404).json({
+                    message: "No user found, user can not be deleted",
+                    success: false
+                })
+            }
+            await user.destroy()
+            return res.status(200).json({
+                message: "User has been successfully deleted",
+                success: true
+            })
+        } catch (error) {
+            return res.status(500).json({
+                message: "Failed to deleted user",
+                sucess: false
+            })
         }
     }
 }

@@ -8,7 +8,7 @@ class EmailService {
 Hello ${firstName} ${lastName},
 Welcome to TaskFlow!
 Your email verification code is: ${otp}
-This code expires in 20 minutes.
+This code expires in 10 minutes.
 If you did not create this account, please ignore this email.
 `;
 
@@ -18,7 +18,7 @@ If you did not create this account, please ignore this email.
             <p>Thank you for registering.</p>
             <p>Your email verification code is:</p>
             <h1>${otp}</h1>
-            <p>This code expires in 20 minutes.</p>
+            <p>This code expires in 10 minutes.</p>
             <p>If you did not create this account, please ignore this email.</p>
         `;
 
@@ -32,7 +32,7 @@ If you did not create this account, please ignore this email.
 Hello ${firstName} ${lastName},
 Welcome to TaskFlow!
 Your password reset verification code is: ${otp}
-This code expires in 20 minutes.
+This code expires in 10 minutes.
 If you did not create this account, please ignore this email.
 `;
 
@@ -41,7 +41,7 @@ If you did not create this account, please ignore this email.
             <p>Hello ${firstName} ${lastName},</p>
             <p>Your password reset code is:</p>
             <h1>${otp}</h1>
-            <p>This code expires in 20 minutes.</p>
+            <p>This code expires in 10 minutes.</p>
         `;
 
         return await sendEmail(email, subject, text, html);
