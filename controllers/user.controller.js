@@ -72,7 +72,7 @@ class UserController {
 
         } catch (error) {
             console.error("Registration error:", error.message);
-
+console.log(error)
             return res.status(500).json({
                 success: false,
                 message: "Unable to complete registration. Please try again."
