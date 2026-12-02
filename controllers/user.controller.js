@@ -75,12 +75,12 @@ class UserController {
     // VERIFY EMAIL
     static async verifyEmail(req, res) {
         try {
-            const { email, code } = req.body;
+            const { email, otp } = req.body;
 
-            if (!email || !code) {
+            if (!email || !otp) {
                 return res.status(400).json({
                     success: false,
-                    message: "Email and verification code are required"
+                    message: "Email and verification otp are required"
                 });
             }
 
@@ -106,7 +106,7 @@ class UserController {
 
             const verification = await OtpService.verifyOTP(
                 user.id,
-                code,
+                otp,
                 "email_verification"
             );
 

@@ -9,7 +9,6 @@ const userRouter = require("./routes/user.route");
 const authRouter = require("./routes/auth.route")
 const taskRouter = require("./routes/task.route")
 
- 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

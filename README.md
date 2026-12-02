@@ -225,3 +225,619 @@ Production environment variables and database credentials are configured separat
 Full Stack Developer
 
 GitHub: https://github.com/olajidepraisekehinde-coder
+
+
+
+
+### User Registration
+
+Registers a new student account and sends an OTP to the provided email address for verification.
+
+**Endpoint:**
+
+```http
+POST /api/users/register
+```
+
+**Request Headers:**
+
+```http
+Content-Type: application/json
+```
+
+**Request Body:**
+
+```json
+{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john@example.com",
+    "password": "Password123",
+    "gender": "male"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| firstName | String | Yes | User's first name. |
+| lastName | String | Yes | User's last name. |
+| email | String | Yes | User's email address. |
+| password | String | Yes | Account password (minimum 8 characters). |
+| gender | String | No | User's gender. |
+
+**Successful Response (201 Created):**
+
+```json
+{
+    "success": true,
+    "message": "User account created successfully",
+    "data": {
+        "id": 1,
+        "firstName": "John",
+        "lastName": "Doe",
+        "email": "john@example.com",
+        "gender": "male",
+        "status": "pending"
+    }
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 400 | First name, last name, email and password are required | Required fields are missing. |
+| 400 | Password must be at least 8 characters | Password does not meet the minimum length. |
+| 409 | Email already exists | An account with the email address already exists. |
+| 500 | Unable to complete registration. Please try again. | An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The user submits their registration details.
+2. The API validates the required information.
+3. The email address is normalized to lowercase.
+4. The API checks whether the email address already exists.
+5. The user's password is securely hashed before storage.
+6. A new account is created with a pending status.
+7. An OTP is generated and sent to the user's email address.
+8. The user must verify their email before logging in.
+
+
+
+
+### Email Verification
+
+Verifies a newly registered user's email address using the six-digit OTP sent during registration.
+
+**Endpoint:**
+
+```http
+POST /api/users/verify-email
+```
+
+**Request Headers:**
+
+```http
+Content-Type: application/json
+```
+
+**Request Body:**
+
+```json
+{
+    "email": "john@example.com",
+    "otp": "123456"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| email | String | Yes | Email address used during registration. |
+| otp | String | Yes | Six-digit verification code sent to the user's email. |
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "success": true,
+    "message": "Email verified successfully. Your account is now active."
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 400 | Email and verification otp are required | Required fields are missing. |
+| 400 | Invalid or expired OTP | The submitted OTP is incorrect or unavailable. |
+| 400 | OTP has expired | The verification code has expired. |
+| 400 | Too many incorrect attempts. Please request a new OTP. | The maximum number of incorrect attempts has been reached. |
+| 404 | User not found | No account matches the supplied email address. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The user submits their registered email address and OTP.
+2. The API checks whether the account exists.
+3. The API checks whether the account has already been verified.
+4. The submitted OTP is compared against the stored hashed OTP.
+5. The OTP must be valid, unused and unexpired.
+6. After successful verification, the account status changes from `pending` to `active`.
+7. The user can now log in.
+
+
+### Resend Email Verification OTP
+
+Allows users with pending accounts to request a new email verification OTP when their previous code expires or becomes invalid.
+
+**Endpoint:**
+
+```http
+POST /api/users/resend-otp
+```
+
+**Request Headers:**
+
+```http
+Content-Type: application/json
+```
+
+**Request Body:**
+
+```json
+{
+    "email": "john@example.com"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| email | String | Yes | Email address used during registration. |
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "success": true,
+    "message": "A new verification OTP has been sent"
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 400 | Email is required | Email address was not provided. |
+| 404 | User not found | No account matches the supplied email address. |
+| 409 | This account cannot request email verification | The account is not pending verification. |
+| 429 | Too Many OTP requests. Please try again later. | OTP request rate limit has been exceeded. |
+| 500 | Unable to resend verification OTP | An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The user submits their registered email address.
+2. The API checks whether the account exists.
+3. The API confirms that the account has a `pending` status.
+4. Any previous unused OTP is invalidated.
+5. A new six-digit OTP is generated.
+6. The new OTP is sent to the user's email address.
+7. The user can use the new OTP to verify their email address.
+
+**OTP Expiration:** Verification OTPs expire after 10 minutes.
+
+
+### User Login
+
+Authenticates an existing user using their email address and password. Upon successful authentication, the API generates a JWT token that allows the user to access protected endpoints.
+
+**Endpoint:**
+
+```http
+POST /api/auth/login
+```
+
+**Request Headers:**
+
+```http
+Content-Type: application/json
+```
+
+**Request Body:**
+
+```json
+{
+    "email": "john@example.com",
+    "password": "Password123"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| email | String | Yes | Registered email address. |
+| password | String | Yes | Account password. |
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "message": "Login successfully",
+    "data": {
+        "user": {
+            "id": 1,
+            "firstName": "John",
+            "lastName": "Doe",
+            "email": "john@example.com",
+            "gender": "male",
+            "status": "active"
+        },
+        "token": "YOUR_JWT_TOKEN"
+    },
+    "success": true
+}
+```
+
+The user object above is illustrative. The actual response contains the user's available fields, excluding the password.
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 400 | Email and Password is required | Email or password was not provided. |
+| 400 | Email not found | No account matches the supplied email address. |
+| 401 | Please verify your email before logging | The account has not been activated. |
+| 401 | Invalid email or password please recheck | The supplied password is incorrect. |
+| 429 | Too many login attempts. Please try again after 15 minutes. | Login rate limit has been exceeded. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The user submits their email address and password.
+2. The API normalizes the email address.
+3. The database is checked for an existing account.
+4. The API verifies that the account status is `active`.
+5. The submitted password is compared against the stored password hash.
+6. If authentication succeeds, a JWT token is generated.
+7. The user's information and JWT token are returned.
+8. The user can now access protected endpoints using the token.
+
+**JWT Authentication:**
+
+Include the returned token in the Authorization header when accessing protected routes:
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+
+
+
+### User Logout
+
+Allows an authenticated user to log out of their current session.
+
+**Endpoint:**
+
+```http
+POST /api/auth/logout
+```
+
+**Request Headers:**
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+A valid JWT token is required.
+
+**Request Body:**
+
+No request body is required.
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "message": "Logout successfully",
+    "sucess": true
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 401 | Unauthorized access | The authenticated user could not be found. |
+| 401 | Unauthorized | Authentication token is missing, invalid or expired. |
+| 500 | Logout failed | An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The user sends a logout request with their JWT token.
+2. The authentication middleware verifies the token.
+3. The API retrieves the authenticated user.
+4. If the user exists, a successful logout response is returned.
+
+**Important:** The current implementation does not revoke the JWT token on the server. The client should discard its stored token after logout. The token may remain valid until its expiration time.
+
+
+## Task Management
+
+TaskFlow API allows authenticated users to create, retrieve, update, and delete their personal tasks.
+
+All task management endpoints require a valid JWT token.
+
+### Authentication Header
+
+Include the JWT token in every request:
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+### 1. Create a Task
+
+Creates a new task for the authenticated user.
+
+**Endpoint:**
+
+```http
+POST /api/tasks
+```
+
+**Request Body:**
+
+```json
+{
+    "title": "Complete backend project",
+    "description": "Finish TaskFlow API documentation",
+    "status": "pending",
+    "dueDate": "2026-12-15"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Required | Description |
+|---|---|---|---|
+| title | String | Yes | Title of the task. |
+| description | String | No | Additional task details. |
+| status | String | No | Current task status. |
+| dueDate | Date | No | Task deadline. |
+
+**Successful Response (201 Created):**
+
+```json
+{
+    "message": "Task created successfully",
+    "data": {
+        "id": 1,
+        "userId": 1,
+        "title": "Complete backend project",
+        "description": "Finish TaskFlow API documentation",
+        "status": "pending",
+        "dueDate": "2026-12-15"
+    },
+    "success": true
+}
+```
+
+The response above is illustrative. The actual response may include additional model fields and timestamps.
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 400 | Task title is required | Task title was not provided. |
+| 401 | Unauthorized | Authentication token is missing or invalid. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+### 2. Get All Tasks
+
+Retrieves all tasks belonging to the authenticated user.
+
+**Endpoint:**
+
+```http
+GET /api/tasks
+```
+
+**Request Body:**
+
+No request body is required.
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "message": "Tasks retrieved successfully",
+    "success": true,
+    "data": [
+        {
+            "id": 1,
+            "userId": 1,
+            "title": "Complete backend project",
+            "description": "Finish TaskFlow API documentation",
+            "status": "pending",
+            "dueDate": "2026-12-15"
+        }
+    ]
+}
+```
+
+If the user has no tasks, the API returns an empty array.
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 401 | Unauthorized | Authentication token is missing or invalid. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+### 3. Get a Task by ID
+
+Retrieves a specific task belonging to the authenticated user.
+
+**Endpoint:**
+
+```http
+GET /api/tasks/:id
+```
+
+**Example:**
+
+```http
+GET /api/tasks/1
+```
+
+**URL Parameters:**
+
+| Parameter | Data Type | Description |
+|---|---|---|
+| id | Integer | Unique identifier of the task. |
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "success": true,
+    "message": "Task retrieved successfully",
+    "data": {
+        "id": 1,
+        "userId": 1,
+        "title": "Complete backend project",
+        "description": "Finish TaskFlow API documentation",
+        "status": "pending",
+        "dueDate": "2026-12-15"
+    }
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 401 | Unauthorized | Authentication token is missing or invalid. |
+| 404 | Task not found | Task does not exist or does not belong to the authenticated user. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+### 4. Update a Task
+
+Updates an existing task belonging to the authenticated user.
+
+**Endpoint:**
+
+```http
+PUT /api/tasks/:id
+```
+
+**Example:**
+
+```http
+PUT /api/tasks/1
+```
+
+**Request Body:**
+
+```json
+{
+    "title": "Complete TaskFlow documentation",
+    "description": "Finish API documentation and Postman collection",
+    "status": "completed",
+    "dueDate": "2026-12-20"
+}
+```
+
+**Request Fields:**
+
+| Field | Data Type | Description |
+|---|---|---|
+| title | String | Updated task title. |
+| description | String | Updated task description. |
+| status | String | Updated task status. |
+| dueDate | Date | Updated task deadline. |
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "message": "Task updated successfully",
+    "success": true,
+    "data": {
+        "id": 1,
+        "userId": 1,
+        "title": "Complete TaskFlow documentation",
+        "description": "Finish API documentation and Postman collection",
+        "status": "completed",
+        "dueDate": "2026-12-20"
+    }
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 401 | Unauthorized | Authentication token is missing or invalid. |
+| 404 | Tasks not found | Task does not exist or does not belong to the authenticated user. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+### 5. Delete a Task
+
+Deletes a specific task belonging to the authenticated user.
+
+**Endpoint:**
+
+```http
+DELETE /api/tasks/:id
+```
+
+**Example:**
+
+```http
+DELETE /api/tasks/1
+```
+
+**Request Body:**
+
+No request body is required.
+
+**Successful Response (200 OK):**
+
+```json
+{
+    "message": "Tasks deleted successfully"
+}
+```
+
+**Possible Error Responses:**
+
+| Status Code | Message | Description |
+|---|---|---|
+| 401 | Unauthorized | Authentication token is missing or invalid. |
+| 404 | Task not found | Task does not exist or does not belong to the authenticated user. |
+| 500 | Internal server error | An unexpected server error occurred. |
+
+### Task Ownership and Authorization
+
+TaskFlow API implements ownership-based authorization to protect user resources.
+
+Every task operation uses the authenticated user's ID (`req.user.id`) to identify the task owner.
+
+This ensures that:
+
+- Users can only retrieve their own tasks.
+- Users cannot view another user's tasks.
+- Users cannot update another user's tasks.
+- Users cannot delete another user's tasks.
+
+This prevents unauthorized access to other users' task data.

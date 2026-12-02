@@ -23,15 +23,17 @@ module.exports = (sequelize, DataTypes) => {
             return bcrypt.compare(code, this.codeHash);
         }
 
-        async validateCode(code) {
-            return bcrypt.compare(code, this.codeHash);
-        }
     }
     Otp.init({
         id: {
             type: DataTypes.INTEGER,
             primaryKey: true,
             autoIncrement: true
+        },
+        attempts: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0
         },
         userId: {
             type: DataTypes.INTEGER,

@@ -41,63 +41,81 @@ class OtpService {
     }
 
     static async verifyOTP(userId, code, purpose) {
-        if (!/^\d{6}$/.test(String(code))) {
+    if (!/^\d{6}$/.test(String(code))) {
+        return {
+            success: false,
+            message: "Please enter a valid six-digit OTP"
+        };
+    }
+
+    try {
+        const otpRecord = await Otp.findOne({
+            where: { userId, purpose, usedAt: null },
+            order: [["createdAt", "DESC"]]
+        });
+
+        if (!otpRecord) {
             return {
                 success: false,
-                message: "Please enter a valid six-digit OTP"
+                message: "Invalid or expired OTP"
             };
         }
-        try {
-            const otpRecord = await Otp.findOne({
-                where: {
-                    userId,
-                    purpose,
-                    usedAt: null
-                },
-                order: [["createdAt", "DESC"]]
-            });
 
-            if (!otpRecord) {
-                return {
-                    success: false,
-                    message: "Invalid or expired OTP"
-                };
-            }
-
-            if (new Date() > new Date(otpRecord.expiresAt)) {
-                await otpRecord.update({
-                    usedAt: new Date()
-                });
-
-                return {
-                    success: false,
-                    message: "OTP has expired"
-                };
-            }
-
-            const isValid = await otpRecord.validateCode(code);
-
-            if (!isValid) {
-                return {
-                    success: false,
-                    message: "Invalid or expired OTP"
-                };
-            }
-
-            await otpRecord.update({
-                usedAt: new Date()
-            });
+        // Check whether the OTP has expired
+        if (new Date() > new Date(otpRecord.expiresAt)) {
+            await otpRecord.update({ usedAt: new Date() });
 
             return {
-                success: true,
-                message: "OTP verified successfully"
+                success: false,
+                message: "OTP has expired"
             };
-            
-        } catch (error) {
-            console.error("OTP verification failed:", error.message);
-            throw error;
         }
+
+        // Check whether the maximum attempts have been reached
+        if (otpRecord.attempts >= 5) {
+            await otpRecord.update({ usedAt: new Date() });
+
+            return {
+                success: false,
+                message: "Too many incorrect attempts. Please request a new OTP."
+            };
+        }
+
+        // Compare the submitted OTP with the stored hash
+        const isValid = await otpRecord.validateOtp(code);
+
+        if (!isValid) {
+            await otpRecord.increment("attempts");
+            await otpRecord.reload();
+
+            if (otpRecord.attempts >= 5) {
+                await otpRecord.update({ usedAt: new Date() });
+
+                return {
+                    success: false,
+                    message: "Too many incorrect attempts. Please request a new OTP."
+                };
+            }
+
+            return {
+                success: false,
+                message: `Incorrect OTP. ${5 - otpRecord.attempts} attempts remaining.`
+            };
+        }
+
+        // Mark OTP as used after successful verification
+        await otpRecord.update({ usedAt: new Date() });
+
+        return {
+            success: true,
+            message: "OTP verified successfully"
+        };
+
+    } catch (error) {
+        console.error("OTP verification failed:", error.message);
+        throw error;
     }
+}
 }
 
 module.exports = OtpService;
