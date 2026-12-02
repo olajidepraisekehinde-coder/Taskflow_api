@@ -14,7 +14,6 @@ https://taskflow-api-1-oti9.onrender.com
 
 https://github.com/olajidepraisekehinde-coder/Taskflow_api
 
-
 ## Features
 
 - **User Registration:** Allows students to create accounts.
@@ -22,10 +21,12 @@ https://github.com/olajidepraisekehinde-coder/Taskflow_api
 - **OTP Resend:** Allows users to request a new OTP when the previous one expires.
 - **Secure Authentication:** Implements JWT (JSON Web Token) authentication.
 - **Password Hashing:** Securely hashes user passwords.
+- **OTP Security:** Implements OTP expiration and a maximum of five incorrect verification attempts.
 - **Task Management:** Allows authenticated users to create, view, update, and delete tasks.
 - **Authorization:** Ensures users can only access and manage their own tasks.
 - **Email Notifications:** Sends verification emails using the Gmail API.
 - **Database Management:** Uses Sequelize ORM for database operations.
+- **Rate Limiting:** Limits repeated registration, login, and OTP requests.
 - **RESTful API:** Provides structured HTTP endpoints for client-server communication.
 
 ## Technologies Used
@@ -41,6 +42,7 @@ https://github.com/olajidepraisekehinde-coder/Taskflow_api
 ### Authentication & Security
 - JSON Web Token (JWT)
 - bcrypt
+- express-rate-limit
 
 ### Email Service
 - Gmail API
@@ -95,7 +97,7 @@ GMAIL_REFRESH_TOKEN=
 EMAIL_USER=
 ```
 
-Fill in the values using your own database and Google OAuth credentials.
+Fill in the values using your own database credentials and Google OAuth credentials.
 
 **Important:** Never upload your `.env`, `credentials.json`, or `token.json` files to GitHub.
 
@@ -105,6 +107,8 @@ Fill in the values using your own database and Google OAuth credentials.
 npx sequelize-cli db:migrate
 ```
 
+Ensure your database is created and your database configuration is correct before running migrations.
+
 ### 6. Start the Development Server
 
 ```bash
@@ -113,47 +117,21 @@ npm start
 
 The API should now be running locally.
 
-### Authentication Routes
+## API Documentation
 
-| Method | Endpoint | Description | Authentication Required |
-|---|---|---|---|
-| POST | `/login` | Authenticate a user and generate a JWT token. | No |
-| POST | `/logout` | Log out an authenticated user. | Yes |
+### Base URL
 
+Production:
 
-### User Routes
+```text
+https://taskflow-api-1-oti9.onrender.com
+```
 
-| Method | Endpoint | Description | Authentication Required |
-|---|---|---|---|
-| POST | `/register` | Register a new user. | No |
-| POST | `/verify-email` | Verify a user's email address using OTP. | No |
-| POST | `/resend-otp` | Resend an email verification OTP. | No |
-| GET | `/` | Retrieve all registered users. | No |
-| GET | `/:id` | Retrieve a user by ID. | No |
-| PUT | `/:id` | Update user information. | No |
-| DELETE | `/:id` | Delete a user account. | No |
+Local development:
 
-
-
-### Task Routes
-
-All task management routes require JWT authentication.
-
-| Method | Endpoint | Description | Authentication Required |
-|---|---|---|---|
-| GET | `/protected` | Tests access to a protected route and returns authenticated user details. | Yes |
-| POST | `/` | Creates a new task. | Yes |
-| GET | `/` | Retrieves the authenticated user's tasks. | Yes |
-| GET | `/:id` | Retrieves a specific task. | Yes |
-| PUT | `/:id` | Updates an existing task. | Yes |
-| DELETE | `/:id` | Deletes a task. | Yes |
-
-
-## API Endpoints
-
-Base URL:
-
-`https://taskflow-api-1-oti9.onrender.com`
+```text
+http://localhost:3000
+```
 
 ### 1. Authentication Endpoints
 
@@ -173,10 +151,14 @@ Base route: `/api/users`
 | POST | `/api/users/register` | Register a new user. | No |
 | POST | `/api/users/verify-email` | Verify email using OTP. | No |
 | POST | `/api/users/resend-otp` | Resend email verification OTP. | No |
-| GET | `/api/users` | Retrieve all registered users. | No |
-| GET | `/api/users/:id` | Retrieve a user by ID. | No |
-| PUT | `/api/users/:id` | Update user information. | No |
-| DELETE | `/api/users/:id` | Delete a user account. | No |
+| GET | `/api/users` | Retrieve all registered users. | Yes |
+| GET | `/api/users/:id` | Retrieve a user by ID. | Yes |
+| PUT | `/api/users/:id` | Update user information. | Yes |
+| DELETE | `/api/users/:id` | Delete a user account. | Yes |
+
+**Note:** The `GET /api/users` endpoint is currently restricted because administrator functionality has not yet been implemented. It returns a 403 Forbidden response.
+
+Authenticated users can access, update, and delete their own accounts, subject to the application's authorization rules.
 
 ### 3. Task Management Endpoints
 
@@ -193,10 +175,53 @@ All task management endpoints require JWT authentication.
 | PUT | `/api/tasks/:id` | Update an existing task. | Yes |
 | DELETE | `/api/tasks/:id` | Delete a task. | Yes |
 
-### Authentication
+## Authentication
 
-Protected endpoints require a valid JWT token.
+TaskFlow API uses JSON Web Tokens (JWT) to authenticate users and protect restricted endpoints.
 
-Include the token in the request header:
+After successfully logging in, the API returns an authentication token.
 
-`Authorization: Bearer YOUR_JWT_TOKEN`
+Include the token in the request header when accessing protected endpoints:
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+Replace `YOUR_JWT_TOKEN` with the token returned by the login endpoint.
+
+## Authorization
+
+TaskFlow API implements authorization to ensure that users can only access and manage their own resources.
+
+Authenticated users cannot access, update, or delete another user's tasks or account information.
+
+## Error Handling
+
+The API uses standard HTTP status codes to communicate the result of requests.
+
+Common responses include:
+
+| Status Code | Meaning |
+|---|---|
+| 200 | OK – Request completed successfully. |
+| 201 | Created – Resource created successfully. |
+| 400 | Bad Request – Invalid request data. |
+| 401 | Unauthorized – Authentication required or token invalid. |
+| 403 | Forbidden – Access to the requested resource is restricted. |
+| 404 | Not Found – Requested resource does not exist. |
+| 429 | Too Many Requests – Rate limit exceeded. |
+| 500 | Internal Server Error – Unexpected server error. |
+
+## Deployment
+
+TaskFlow API is deployed on Render and uses TiDB Cloud as its production database.
+
+Production environment variables and database credentials are configured separately from the source code.
+
+## Author
+
+**Olajide Praise Kehinde**
+
+Full Stack Developer
+
+GitHub: https://github.com/olajidepraisekehinde-coder
