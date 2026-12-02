@@ -1,4 +1,3 @@
-
 const { User } = require("../models");
 const EmailService = require("../service/email.service");
 const OtpService = require("../utilis/otp");
@@ -8,13 +7,7 @@ class UserController {
         try {
             const { firstName, lastName, email, password, gender } = req.body;
 
-            // Validate required fields
-            if (
-                !firstName ||
-                !lastName ||
-                !email ||
-                !password
-            ) {
+            if (!firstName || !lastName || !email || !password) {
                 return res.status(400).json({
                     success: false,
                     message: "First name, last name, email and password are required"
@@ -28,10 +21,8 @@ class UserController {
                 });
             }
 
-            // Normalize email
             const normalizedEmail = email.trim().toLowerCase();
 
-            // Check if email already exists
             const existingEmail = await User.findOne({
                 where: { email: normalizedEmail }
             });
@@ -43,7 +34,6 @@ class UserController {
                 });
             }
 
-            // Create user
             const user = await User.create({
                 firstName,
                 lastName,
@@ -51,10 +41,13 @@ class UserController {
                 password,
                 gender
             });
-            const otp = await OtpService.generateOTP(user.id, "email_verification");
 
-            // 6. Send OTP to user's email
-            await EmailService.sendVerificationEmail(user, otp)
+            const otp = await OtpService.generateOTP(
+                user.id,
+                "email_verification"
+            );
+
+            await EmailService.sendVerificationEmail(user, otp);
 
             return res.status(201).json({
                 success: true,
@@ -65,14 +58,13 @@ class UserController {
                     lastName: user.lastName,
                     email: user.email,
                     gender: user.gender,
-                    status: user.status,
-                    password: password
+                    status: user.status
                 }
             });
 
         } catch (error) {
             console.error("Registration error:", error.message);
-console.log(error)
+
             return res.status(500).json({
                 success: false,
                 message: "Unable to complete registration. Please try again."
@@ -80,38 +72,44 @@ console.log(error)
         }
     }
 
+    // VERIFY EMAIL
     static async verifyEmail(req, res) {
         try {
             const { email, code } = req.body;
-            if (
-                !email ||
-                !code
 
-            ) {
+            if (!email || !code) {
                 return res.status(400).json({
-                    message: "Email and verification code are required",
-                    success: false
-                })
+                    success: false,
+                    message: "Email and verification code are required"
+                });
             }
 
             const normalizedEmail = email.trim().toLowerCase();
 
-            const user = await User.findOne({ where: { email: normalizedEmail } })
+            const user = await User.findOne({
+                where: { email: normalizedEmail }
+            });
+
             if (!user) {
                 return res.status(404).json({
-                    message: "User not found",
-                    success: false
-                })
-            };
+                    success: false,
+                    message: "User not found"
+                });
+            }
 
             if (user.status === "active") {
                 return res.status(200).json({
                     success: true,
                     message: "Email has already been verified"
-                })
+                });
             }
 
-            const verification = await OtpService.verifyOTP(user.id, code, "email_verification")
+            const verification = await OtpService.verifyOTP(
+                user.id,
+                code,
+                "email_verification"
+            );
+
             if (!verification.success) {
                 return res.status(400).json({
                     success: false,
@@ -119,9 +117,7 @@ console.log(error)
                 });
             }
 
-            await user.update({
-                status: "active"
-            })
+            await user.update({ status: "active" });
 
             return res.status(200).json({
                 success: true,
@@ -138,6 +134,7 @@ console.log(error)
         }
     }
 
+    // RESEND OTP
     static async resendEmailVerification(req, res) {
         try {
             const { email } = req.body;
@@ -169,7 +166,10 @@ console.log(error)
                 });
             }
 
-            const otp = await OtpService.generateOTP(user.id, "email_verification");
+            const otp = await OtpService.generateOTP(
+                user.id,
+                "email_verification"
+            );
 
             await EmailService.sendVerificationEmail(user, otp);
 
@@ -188,47 +188,70 @@ console.log(error)
         }
     }
 
+    // Get All user(Admin)
     static async getAllUsers(req, res) {
+        return res.status(403).json({
+            success: false,
+            message: "Access denied. This feature is not available."
+        });
+    }
+
+    // static async getAllUsers(req, res) {
+    //     try {
+    //         const user = await User.findAll({
+    //             attributes: {
+    //                 exclude: ["password"]
+    //             }
+    //         })
+
+    //         return res.status(200).json({
+    //             message: "User retrieved successfully",
+    //             data: user,
+    //             success: true,
+    //             count: user.length
+    //         })
+    //     } catch (error) {
+    //         return res.status(500).json({
+    //             message: "Unable to retrieve user",
+    //             success: false,
+    //             error: error.message
+    //         })
+    //     }
+    // }
+
+    // Get user By Ib -- Ownership Check
+    static async getUserById(req, res) {
         try {
-            const user = await User.findAll({
+            const { id } = req.params;
+
+            if (String(id) !== String(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not authorized to access this account"
+                });
+            }
+
+            const user = await User.findByPk(id, {
                 attributes: {
                     exclude: ["password"]
                 }
-            })
+            });
 
-            return res.status(200).json({
-                message: "User retrieved successfully",
-                data: user,
-                success: true,
-                count: user.length
-            })
-        } catch (error) {
-            return res.status(500).json({
-                message: "Unable to retrieve user",
-                success: false,
-                error: error.message
-            })
-        }
-    }
-
-    static async getUserById(req, res) {
-        try {
-            const { id } = req.params
-            // const userId = req.user.id
-            const user = await User.findOne({ where: { id } })
             if (!user) {
                 return res.status(404).json({
-                    message: "User Not Found"
-                })
+                    success: false,
+                    message: "User not found"
+                });
             }
+
             return res.status(200).json({
-                message: "User retreived successfully",
+                success: true,
+                message: "User retrieved successfully",
                 data: user
-            })
+            });
 
         } catch (error) {
             console.error("Get user error:", error.message);
-            console.log(error)
 
             return res.status(500).json({
                 success: false,
@@ -237,61 +260,92 @@ console.log(error)
         }
     }
 
+    // UPDATE USER - OWNERSHIP CHECK
     static async updateUser(req, res) {
         try {
-            const { id } = req.params
-            // const userId = req.user.id
-            const { firstName, lastName, email } = req.body
-            const user = await User.findByPk(id)
+            const { id } = req.params;
+            const { firstName, lastName, email } = req.body;
+
+            if (String(id) !== String(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not authorized to update this account"
+                });
+            }
+
+            const user = await User.findByPk(id);
 
             if (!user) {
                 return res.status(404).json({
-                    message: "User not found",
-                    success: false
-                })
+                    success: false,
+                    message: "User not found"
+                });
             }
+
             await user.update({
                 firstName,
                 lastName,
-                email
-            }, {
-                where: { id }
-            })
+                email: email ? email.trim().toLowerCase() : user.email
+            });
 
             return res.status(200).json({
-                message: "User updated successfully",
                 success: true,
-                data: user
-            })
+                message: "User updated successfully",
+                data: {
+                    id: user.id,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    email: user.email,
+                    gender: user.gender,
+                    status: user.status
+                }
+            });
+
         } catch (error) {
-            console.log('error', error)
+            console.error("Update user error:", error.message);
+
             return res.status(500).json({
-                message: "Internal server error",
-                success: false
-            })
+                success: false,
+                message: "Internal server error"
+            });
         }
     }
 
+    // DELETE USER - OWNERSHIP CHECK
     static async deleteUsers(req, res) {
         try {
-            const { id } = req.params
-            const user = await User.findByPk(id)
+            const { id } = req.params;
+
+            if (String(id) !== String(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not authorized to delete this account"
+                });
+            }
+
+            const user = await User.findByPk(id);
+
             if (!user) {
                 return res.status(404).json({
-                    message: "No user found, user can not be deleted",
-                    success: false
-                })
+                    success: false,
+                    message: "User not found"
+                });
             }
-            await user.destroy()
+
+            await user.destroy();
+
             return res.status(200).json({
-                message: "User has been successfully deleted",
-                success: true
-            })
+                success: true,
+                message: "Your account has been successfully deleted"
+            });
+
         } catch (error) {
+            console.error("Delete user error:", error.message);
+
             return res.status(500).json({
-                message: "Failed to deleted user",
-                sucess: false
-            })
+                success: false,
+                message: "Failed to delete user"
+            });
         }
     }
 }
