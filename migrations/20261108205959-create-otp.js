@@ -10,6 +10,7 @@ module.exports = {
                 type: Sequelize.INTEGER
 
             },
+            
             userId: {
                 type: Sequelize.INTEGER,
                 allowNull: false,

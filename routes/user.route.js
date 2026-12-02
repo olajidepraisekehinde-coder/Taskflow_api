@@ -14,9 +14,9 @@ router.post("/register", registrationLimiter, registrationValidation, handleVali
 router.post("/verify-email", otpLimiter, verifyOtpValidation, handleValidationErrors, UserController.verifyEmail);
 router.post("/resend-otp", otpLimiter, resendOtpValidation, handleValidationErrors, UserController.resendEmailVerification);
 
-
 // Protected routes
 router.use(authenticate);
+router.get("/me", UserController.getMyProfile);
 router.get("/", UserController.getAllUsers);
 router.get("/:id", UserController.getUserById);
 router.put("/:id", UserController.updateUser);
