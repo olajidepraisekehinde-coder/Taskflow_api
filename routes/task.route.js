@@ -13,12 +13,12 @@ router.get("/protected", authenticate, (req, res) => {
         }
     });
 });
-
-router.post("/", authenticate, TaskController.createTask) // create tasks
-router.get("/", authenticate, TaskController.getTasks) // get all tasks
-router.get("/:id", authenticate, TaskController.getTaskById) /// view tasks
-router.put("/:id", authenticate, TaskController.updateTask) ///update task edit
-router.delete("/:id", authenticate, TaskController.deleteTask)
+router.use(authenticate)
+router.post("/", TaskController.createTask) // create tasks
+router.get("/", TaskController.getTasks) // get all tasks
+router.get("/:id", TaskController.getTaskById) /// view tasks
+router.put("/:id", TaskController.updateTask) ///update task edit
+router.delete("/:id", TaskController.deleteTask)
 
 module.exports = router;
 
