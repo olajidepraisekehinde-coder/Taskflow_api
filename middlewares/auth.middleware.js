@@ -24,9 +24,16 @@ const authenticate = async (req, res, next) => {
             // Checks whether the token has expired.
         } catch (error) {
             if (error.name === "TokenExpiredError") {
+                const serverTime = new Date().toISOString();
+                console.warn("Token expired:", {
+                    expiredAt: error.expiredAt,
+                    serverTime
+                });
                 return res.status(401).json({
                     success: false,
-                    message: "Token expired, please login again"
+                    message: "Token expired, please login again",
+                    expiredAt: error.expiredAt,
+                    serverTime
                 });
             }
             return res.status(403).json({
