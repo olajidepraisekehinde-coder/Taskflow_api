@@ -1,0 +1,17 @@
+$kind: http-request
+description: Protected. Update your own account. Change the sample fields to the values you want to update.
+url: "{{base_url}}/api/users/{{userId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "lastName": "Hera"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 3000

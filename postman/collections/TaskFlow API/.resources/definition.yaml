@@ -1,0 +1,7 @@
+$kind: collection
+description: Imported Postman collection for the deployed TaskFlow API. Set the active environment to TaskFlow Production before sending requests. Replace sample credentials and request body values. Login automatically saves token and userId.
+variables:
+  base_url: https://taskflow-api-1-oti9.onrender.com
+  token: ""
+  userId: ""
+  taskId: ""

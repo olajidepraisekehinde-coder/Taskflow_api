@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Protected and destructive: permanently deletes your own account. Do not send unless you intend to delete it."
+url: "{{base_url}}/api/users/{{userId}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4000

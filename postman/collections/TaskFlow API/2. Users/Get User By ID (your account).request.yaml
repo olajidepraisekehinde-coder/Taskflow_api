@@ -1,0 +1,12 @@
+$kind: http-request
+description: Protected. Uses the userId saved by Register or Login. The API only allows access to your own account.
+url: "{{base_url}}/api/users/{{userId}}"
+method: GET
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

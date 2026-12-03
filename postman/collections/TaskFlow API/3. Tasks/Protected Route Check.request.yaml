@@ -1,0 +1,9 @@
+$kind: http-request
+description: Protected route used to confirm that the JWT is accepted.
+url: "{{base_url}}/api/tasks/protected"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000

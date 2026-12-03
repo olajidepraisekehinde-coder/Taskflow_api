@@ -1,0 +1,9 @@
+$kind: http-request
+description: Protected. Should return tasks belonging to the authenticated user.
+url: "{{base_url}}/api/tasks"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 3000

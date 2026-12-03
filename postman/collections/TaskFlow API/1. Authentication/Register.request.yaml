@@ -1,0 +1,27 @@
+$kind: http-request
+description: Create a pending account. Replace the sample values before sending.
+url: "{{base_url}}/api/users/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Your first name",
+      "lastName": "Your last name",
+      "email": "you@example.com",
+      "password": "YourPassword123",
+      "gender": "Prefer not to say"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+      if (data.success && data.data && data.data.id !== undefined) {
+          pm.environment.set("userId", String(data.data.id));
+      }
+    language: text/javascript
+order: 1000

@@ -1,0 +1,17 @@
+$kind: http-request
+description: Enter the six-digit OTP emailed to the registered address. This body includes both 'otp' and 'code' to accommodate the validator/controller field-name mismatch noted during setup; ideally align the deployed code to one field.
+url: "{{base_url}}/api/users/verify-email"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "you@example.com",
+      "otp": "123456",
+      "code": "123456"
+    }
+auth:
+  type: noauth
+order: 2000

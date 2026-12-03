@@ -1,0 +1,47 @@
+$kind: http-request
+description: Protected. Sample body; adjust fields to match your Task model/controller.
+url: "{{base_url}}/api/tasks/{{taskId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Backend (Nodejs)"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "const response = pm.response.json();\r
+
+      \r
+
+      const taskId =\r
+
+      \    response.data?.task?.id ??\r
+
+      \    response.data?.id ??\r
+
+      \    response.task?.id ??\r
+
+      \    response.id;\r
+
+      \r
+
+      if (taskId !== undefined) {\r
+
+      \    pm.environment.set(\"taskId\", String(taskId));\r
+
+      \    console.log(\"Task ID saved:\", taskId);\r
+
+      } else {\r
+
+      \    console.log(\"Task ID not found in response.\");\r
+
+      }"
+    language: text/javascript
+order: 5000

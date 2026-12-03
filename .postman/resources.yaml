@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 242f0a8b-8f40-473d-8b6b-bbfb2f417ca6
+
+cloudResources:
+  collections:
+    ../postman/collections/TaskFlow API: 8262ddac-47ca-4d70-92b1-1d9261b319d1
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Protected. The current controller returns 403: this feature is not available until admin roles are implemented."
+url: "{{base_url}}/api/users"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000

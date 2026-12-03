@@ -1,0 +1,28 @@
+$kind: http-request
+description: Log in with a verified account. The Tests script saves the JWT and user ID into the active Postman environment.
+url: "{{base_url}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "olajidepraisekehinde@gmail.com",
+      "password": "TestPassword123"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+      if (data.success && data.data && data.data.token) {
+          pm.environment.set("token", data.data.token);
+          if (data.data.user && data.data.user.id !== undefined) {
+              pm.environment.set("userId", String(data.data.user.id));
+          }
+          console.log("TaskFlow token and userId saved to the active environment.");
+      }
+    language: text/javascript
+order: 4000

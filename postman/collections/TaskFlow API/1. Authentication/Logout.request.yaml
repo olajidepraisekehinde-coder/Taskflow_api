@@ -1,0 +1,9 @@
+$kind: http-request
+description: Protected endpoint. The API confirms logout; remove the saved token from the environment manually after testing because the current API does not revoke JWTs.
+url: "{{base_url}}/api/auth/logout"
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 5000

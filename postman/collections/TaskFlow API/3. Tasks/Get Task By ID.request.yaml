@@ -1,0 +1,9 @@
+$kind: http-request
+description: Protected. Set taskId to an existing task ID before sending.
+url: "{{base_url}}/api/tasks/{{taskId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4000

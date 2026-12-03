@@ -1,0 +1,15 @@
+$kind: http-request
+description: Request a new email-verification OTP. Subject to the OTP rate limit.
+url: "{{base_url}}/api/users/resend-otp"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "you@example.com"
+    }
+auth:
+  type: noauth
+order: 3000
