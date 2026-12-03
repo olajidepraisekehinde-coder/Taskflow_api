@@ -151,6 +151,7 @@ Base route: `/api/users`
 | POST | `/api/users/register` | Register a new user. | No |
 | POST | `/api/users/verify-email` | Verify email using OTP. | No |
 | POST | `/api/users/resend-otp` | Resend email verification OTP. | No |
+| GET | `/api/users/me` | Retrieve the authenticated user's own profile. | Yes |
 | GET | `/api/users` | Retrieve all registered users. | Yes |
 | GET | `/api/users/:id` | Retrieve a user by ID. | Yes |
 | PUT | `/api/users/:id` | Update user information. | Yes |
@@ -568,6 +569,49 @@ No request body is required.
 
 **Important:** The current implementation does not revoke the JWT token on the server. The client should discard its stored token after logout. The token may remain valid until its expiration time.
 
+
+### Get My Profile
+
+Retrieves the profile of the currently authenticated user using the user ID attached to the verified JWT token. The client does not need to provide a user ID in the URL.
+
+**Endpoint:**
+
+```http
+GET /api/users/me
+```
+
+**Request Headers:**
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+A valid JWT token is required. No request body is required.
+
+**Successful Response (200 OK):**
+
+The API returns the authenticated user's profile information, excluding the password. The exact fields depend on the user record.
+
+**Possible Error Responses:**
+
+| Status Code | Meaning |
+|---|---|
+| 401 | Unauthorized – Authentication token is missing, invalid or expired. |
+| 404 | Not Found – The authenticated user's account could not be found. |
+| 500 | Internal Server Error – An unexpected server error occurred. |
+
+**How It Works:**
+
+1. The client sends a request to `/api/users/me` with a valid Bearer token.
+2. The authentication middleware verifies the JWT and attaches the authenticated user's details to `req.user`.
+3. The controller uses `req.user.id` to retrieve that user's account.
+4. The API returns the user's profile without the password.
+
+**Difference Between Profile Endpoints:**
+
+- `GET /api/users/me` retrieves the profile of the currently authenticated user. No ID is supplied by the client.
+- `GET /api/users/:id` retrieves a profile by ID and remains subject to the API's ownership authorization rules.
 
 ## Task Management
 
