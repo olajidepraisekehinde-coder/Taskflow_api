@@ -22,33 +22,37 @@ const authenticate = async (req, res, next) => {
 
             // jwt.verify() Checks whether the token's signature is valid.
             // Checks whether the token has expired.
-            
         } catch (error) {
             if (error.name === "TokenExpiredError") {
-                error.statusCode = 401;
-                error.message = "Token Expired , please login again"
-                throw error
-            } else {
-                error.statusCode = 403;
-                error.message = "Invalid authentication token"
-                throw error
+                return res.status(401).json({
+                    success: false,
+                    message: "Token expired, please login again"
+                });
             }
+            return res.status(403).json({
+                success: false,
+                message: "Invalid authentication token"
+            });
         }
 
         const user = await User.findByPk(decoded.id);
 
         if (!user || user.status !== "active") {
-            return res.status(401).json({ message: "unathorized, Invalid or inactive user" })
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized, invalid or inactive user"
+            });
         }
         req.user = user;
         next();
 
     } catch (error) {
         console.error("Authentication error:", error.message);
-        return res.status(500).json({
-            message: "Internal server error",
-            error
-        })
+        const statusCode = error.statusCode || 500;
+        return res.status(statusCode).json({
+            success: false,
+            message: error.statusCode ? error.message : "Internal server error"
+        });
     }
 }
 
