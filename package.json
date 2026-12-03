@@ -1,8 +1,8 @@
 {
   "name": "taskflow-api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A RESTful task management API built with Node.js, Express, Sequelize ORM, and MySQL, featuring JWT authentication, email verification, and task ownership authorization.",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
@@ -20,7 +20,17 @@
     "model:generate": "npx sequelize-cli model:generate",
     "seed:generate": "npx sequelize-cli seed:generate"
   },
-  "keywords": [],
+  "keywords": [
+    "nodejs",
+    "express",
+    "rest-api",
+    "sequelize",
+    "mysql",
+    "jwt",
+    "authentication",
+    "authorization",
+    "task-management"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
